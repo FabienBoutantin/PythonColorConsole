@@ -258,25 +258,28 @@ class ColorConsole(object):
             return self
 
         def reset(self):
-            self.__sys.stdout.flush()
+            self.flush()
             self.__hist = []
             if is_output_atty:
                 self.__sys.stdout.write("\x1b[!p\x1b[?3;4l\x1b[4l\x1b>")
             self._o(10)
             self._o(0)
+            self.flush()
             return self
 
         def __clear_screen(self):
-            self.__sys.stdout.flush()
+            self.flush()
             if is_output_atty:
                 self.__sys.stdout.write("\x1b[H\x1b[2J")
+                self.flush()
 
         def _o(self, msg):
-            self.__sys.stdout.flush()
+            self.flush()
             msg = "%02i" % msg
             self.__hist.append(msg)
             if is_output_atty:
                 self.__sys.stdout.write("\x1b[%sm" % (";".join(self.__hist)))
+            self.flush()
             return self
 
     elif os.name == "nt":
@@ -285,8 +288,9 @@ class ColorConsole(object):
             return self
         
         def reset(self):
-            self.__sys.stdout.flush()
+            self.flush()
             self._o(self.__bcp_attrs)
+            self.flush()
             return self
 
         def _get_text_attr(self):
@@ -295,9 +299,10 @@ class ColorConsole(object):
             return csbi.wAttributes
 
         def _o(self, color):
-            self.__sys.stdout.flush()
+            self.flush()
             if is_output_atty:
                 SetConsoleTextAttribute(stdout_handle, color)
+                self.flush()
             return self
 
     else:

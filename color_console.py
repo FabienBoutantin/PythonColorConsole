@@ -264,7 +264,6 @@ class ColorConsole(object):
                 self.__sys.stdout.write("\x1b[!p\x1b[?3;4l\x1b[4l\x1b>")
             self._o(10)
             self._o(0)
-            self.flush()
             return self
 
         def __clear_screen(self):
@@ -288,9 +287,7 @@ class ColorConsole(object):
             return self
         
         def reset(self):
-            self.flush()
             self._o(self.__bcp_attrs)
-            self.flush()
             return self
 
         def _get_text_attr(self):

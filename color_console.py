@@ -206,6 +206,7 @@ class ColorConsole(object):
         self._debug = debug
         self._indent_size = indent_size
         self._indent = 0
+        self.starting_newline = True
 
         if os.name == "nt":
             self.__mode = NT
@@ -318,7 +319,15 @@ class ColorConsole(object):
         return self
 
     def message(self, *argv):
-        message = " " * (self._indent * self._indent_size) + " ".join(map(str, argv))
+        message = "".join(map(str, argv))
+        indent = " " * (self._indent * self._indent_size)
+        if self.starting_newline:
+            message = indent + message
+        self.starting_newline = message.endswith("\n")
+        message = message.rstrip("\n")
+        message = message.replace("\n", "\n" + indent)
+        if self.starting_newline:
+            message = message + "\n"
         print(message, end='')
         return self
 
@@ -468,8 +477,10 @@ class ColorConsole(object):
         the progress will be displayed using the Pacman ASCII art.
         """
         if self._use_pacman_progress:
-            return self._progress_pacman(current, maximum, display_on_non_tty)
-        return self._progress(current, maximum, display_on_non_tty)
+            self._progress_pacman(current, maximum, display_on_non_tty)
+        else:
+            self._progress(current, maximum, display_on_non_tty)
+        return self
         
     def _progress(self, current, maximum=100, display_on_non_tty=False):
         """
